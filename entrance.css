@@ -1,13 +1,40 @@
-/* The entrance looks like the app's own tab: the password field is the current bar, and each digit is a note on it. */
+/* The entrance looks like the app's own tab: the password field is the current bar, and each digit is a note on it. The
+   colours are those of src/styles.css, which cannot be read before the app is unlocked. */
 :root {
-  --bg-main: #0f141c;
-  --bg-panel: #171f2c;
-  --border-subtle: #2a374d;
-  --string: #3e4e63;
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --gold: #f59e0b;
+  color-scheme: light;
+  --wash: #eff6f7;
+  --raised: #ffffff;
+  --line-strong: #b9cdd3;
+  --string: #8a9da5;
+  --pill-edge: #9fb3bb;
+  --ink: #163444;
+  --dim: #4b6573;
+  --accent: #007d7b;
+  --on-accent: #ffffff;
+  --now-bar: rgba(0, 150, 140, 0.09);
+  --wrong: #c81445;
+  --wrong-bar: rgba(214, 25, 74, 0.1);
+  --focus: #dd7f2c;
+  --clock-band: #0b5a60; /* behind the clock, which is always white, when opened from the home screen */
   --gap: 25px; /* between two strings */
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --wash: #0e1b22;
+  --raised: #1c313b;
+  --line-strong: #3f5966;
+  --string: #48626e;
+  --pill-edge: #58727e;
+  --ink: #e6f0f2;
+  --dim: #a2b8c0;
+  --accent: #2fb5ac;
+  --on-accent: #05211f;
+  --now-bar: rgba(47, 181, 172, 0.12);
+  --wrong: #ff8096;
+  --wrong-bar: rgba(255, 128, 150, 0.14);
+  --focus: #f2a65a;
+  --clock-band: #16262e;
 }
 
 * {
@@ -25,11 +52,13 @@ body {
   display: grid;
   place-items: center;
   overflow-x: hidden; /* the strings run past both edges of the screen */
-  padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
-    max(12vh, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
-  background: var(--bg-main);
-  color: var(--text-primary);
-  font: 16px/1.6 -apple-system, BlinkMacSystemFont, 'PingFang HK', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  padding: 24px max(24px, env(safe-area-inset-right)) max(12vh, env(safe-area-inset-bottom))
+    max(24px, env(safe-area-inset-left));
+  border-top: env(safe-area-inset-top, 0px) solid var(--clock-band);
+  background: var(--wash);
+  color: var(--ink);
+  font: 16px/1.6 'Avenir Next', 'PingFang HK', 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 main {
@@ -37,24 +66,11 @@ main {
 }
 
 h1 {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-bottom: 30px;
-  font-size: 20px;
+  margin-bottom: 26px;
+  font-size: 27px;
+  font-weight: 700;
   line-height: 1.3;
-}
-
-h1 span {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  font-size: 25px;
-  font-weight: 400;
-  border: 1px solid rgba(245, 158, 11, 0.35);
-  border-radius: 10px;
-  background: rgba(245, 158, 11, 0.18);
+  letter-spacing: -0.01em;
 }
 
 h2 {
@@ -69,14 +85,14 @@ label {
 
 p,
 noscript {
-  color: var(--text-secondary);
+  color: var(--dim);
   font-size: 15px;
 }
 
 input {
   display: block;
   width: 100%;
-  border: 1px solid var(--border-subtle);
+  border: 1px solid var(--line-strong);
   border-radius: 10px;
   color: inherit;
   font: inherit;
@@ -84,27 +100,27 @@ input {
 
 input:focus {
   outline: none;
-  border-color: var(--gold);
+  border-color: var(--accent);
 }
 
 button {
   width: 100%;
   min-height: 48px;
   border: 0;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: var(--bg-main);
+  border-radius: 12px;
+  background: var(--accent);
+  color: var(--on-accent);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 button:hover {
-  filter: brightness(1.1);
+  filter: brightness(1.08);
 }
 
 button:focus-visible {
-  outline: 3px solid var(--text-primary);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -145,9 +161,9 @@ button:disabled {
   left: calc((var(--place) + 0.5) * 100% / 6);
   width: 26px;
   height: 20px;
-  border: 1.5px dashed #64748b;
+  border: 1.5px dashed var(--pill-edge);
   border-radius: 6px;
-  background: var(--bg-panel);
+  background: var(--raised);
   transform: translate(-50%, -50%);
 }
 
@@ -159,8 +175,8 @@ button:disabled {
 .strings i:nth-child(6) { --place: 0; }
 
 .strings i.typed::after {
-  border: 1.5px solid #fff7ed;
-  background: var(--gold);
+  border: 1.5px solid var(--wash);
+  background: var(--accent);
 }
 
 /* The real field lies over the strings; the notes show what was typed */
@@ -168,14 +184,14 @@ button:disabled {
   position: absolute;
   inset: 0;
   height: 100%;
-  background: rgba(148, 163, 184, 0.07);
+  background: none;
   color: transparent;
   caret-color: transparent;
   cursor: pointer;
 }
 
 #password:focus {
-  background: rgba(245, 158, 11, 0.1);
+  background: var(--now-bar);
 }
 
 /* ==================== NO LINK ==================== */
@@ -187,21 +203,21 @@ button:disabled {
   height: 48px;
   margin: 8px 0 14px;
   padding: 0 14px;
-  background: var(--bg-panel);
+  background: var(--raised);
 }
 
 /* The note stands above the field, where the phone's keyboard does not cover it. Held sideways, a phone has room for
    little more than the field itself, so that turns red too. */
 .wrong [role='alert'] {
-  color: #fda4af;
+  color: var(--wrong);
 }
 
 .wrong input {
-  border-color: #f43f5e;
+  border-color: var(--wrong);
 }
 
 .wrong #password {
-  background: rgba(244, 63, 94, 0.16);
+  background: var(--wrong-bar);
 }
 
 /* ==================== PHONES ==================== */
@@ -209,7 +225,7 @@ button:disabled {
 @media (max-width: 720px) {
   body {
     place-items: start center;
-    padding-top: max(7vh, env(safe-area-inset-top));
+    padding-top: 7vh;
   }
 
   h1 {
@@ -223,12 +239,13 @@ button:disabled {
   }
 
   body {
-    padding-top: max(14px, env(safe-area-inset-top));
+    padding-top: 14px;
     padding-bottom: max(14px, env(safe-area-inset-bottom));
   }
 
   h1 {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
+    font-size: 20px;
   }
 
   .strings {
